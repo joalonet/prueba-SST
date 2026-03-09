@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Examen Coordinador SST - PRODERI</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #1d4ed8;
+      --primary-soft: #dbeafe;
+      --border: #e5e7eb;
+      --success: #065f46;
+      --warning: #92400e;
+      --danger: #991b1b;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .header, .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.05);
+    }
+
+    .header {
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    h1, h2, h3 { margin: 0 0 10px; }
+
+    .subtitle {
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-top: 18px;
+      font-size: 14px;
+    }
+
+    .meta div {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 12px;
+    }
+
+    .card {
+      padding: 22px;
+      margin-bottom: 18px;
+    }
+
+    .question {
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 16px;
+      background: #fff;
+    }
+
+    .question.correct {
+      border-color: #10b981;
+      background: #ecfdf5;
+    }
+
+    .question.incorrect {
+      border-color: #ef4444;
+      background: #fef2f2;
+    }
+
+    .question-title {
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .question small {
+      color: var(--muted);
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .options label {
+      display: block;
+      padding: 10px 12px;
+      margin: 8px 0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .options label:hover {
+      background: #f9fafb;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 15px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+
+    .results {
+      display: none;
+      margin-top: 20px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+
+    .summary-box {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: #fff;
+    }
+
+    .summary-box strong {
+      display: block;
+      font-size: 24px;
+      margin-top: 6px;
+    }
+
+    .feedback {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+
+    .good { color: var(--success); }
+    .regular { color: var(--warning); }
+    .bad { color: var(--danger); }
+
+    .area-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 18px;
+      background: #fff;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    .area-table th, .area-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .sticky-actions {
+      position: sticky;
+      bottom: 10px;
+      background: rgba(246, 248, 251, 0.9);
+      backdrop-filter: blur(6px);
+      padding-top: 10px;
+    }
+
+    @media print {
+      .sticky-actions { display: none; }
+      button { display: none; }
+      body { background: white; }
+      .card, .header { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Examen de Conocimientos - Coordinador de SST</h1>
+      <p class="subtitle">PRODERI S.A.S. | Empresa de consultoría | SG-SST + conocimientos básicos de PESV</p>
+      <div class="meta">
+        <div><strong>Cargo:</strong><br>Coordinador de Seguridad y Salud en el Trabajo</div>
+        <div><strong>Duración sugerida:</strong><br>40 minutos</div>
+        <div><strong>Total de preguntas:</strong><br>25</div>
+        <div><strong>Tipo de preguntas:</strong><br>Selección múltiple y verdadero/falso</div>
+      </div>
+    </div>
+
+    <form id="examForm" class="card"></form>
+
+    <div class="sticky-actions container-actions card">
+      <div class="actions">
+        <button type="button" class="primary" onclick="calificarExamen()">Calificar examen</button>
+        <button type="button" class="secondary" onclick="reiniciarExamen()">Reiniciar</button>
+      </div>
+    </div>
+
+    <div id="results" class="results card">
+      <h2>Resultados</h2>
+      <div class="summary-grid">
+        <div class="summary-box">
+          Puntaje total
+          <strong id="scoreText">0/25</strong>
+        </div>
+        <div class="summary-box">
+          Porcentaje
+          <strong id="percentText">0%</strong>
+        </div>
+        <div class="summary-box">
+          Nivel
+          <strong id="levelText">-</strong>
+        </div>
+      </div>
+      <div id="feedbackText" class="feedback"></div>
+
+      <h3>Resultado por áreas de conocimiento</h3>
+      <canvas id="resultsChart" height="120"></canvas>
+
+      <table class="area-table" id="areaTable">
+        <thead>
+          <tr>
+            <th>Área</th>
+            <th>Aciertos</th>
+            <th>Total</th>
+            <th>%</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      { id: 1, area: 'Marco normativo SG-SST', type: 'mc', text: 'El Sistema de Gestión de Seguridad y Salud en el Trabajo en Colombia está reglamentado principalmente por:', options: ['Decreto 1295 de 1994', 'Decreto 1072 de 2015', 'Ley 100 de 1993', 'Resolución 1016 de 1989'], answer: 1 },
+      { id: 2, area: 'Marco normativo SG-SST', type: 'mc', text: 'La Resolución 0312 de 2019 establece:', options: ['Procedimientos disciplinarios laborales', 'Estándares mínimos del SG-SST', 'Normas de tránsito', 'Protocolos de salud pública'], answer: 1 },
+      { id: 3, area: 'Marco normativo SG-SST', type: 'mc', text: 'La Ley 1562 de 2012 define principalmente:', options: ['El contrato laboral', 'El sistema de riesgos laborales', 'El salario mínimo', 'El régimen tributario'], answer: 1 },
+      { id: 4, area: 'Marco normativo SG-SST', type: 'mc', text: 'Una empresa con 24 trabajadores debe conformar:', options: ['Vigía de SST', 'COPASST', 'Comité de ética', 'Ningún comité'], answer: 1 },
+      { id: 5, area: 'Marco normativo SG-SST', type: 'mc', text: 'La responsabilidad principal de implementar el SG-SST es de:', options: ['La ARL', 'El Ministerio de Trabajo', 'El empleador', 'Los trabajadores'], answer: 2 },
+
+      { id: 6, area: 'Conceptos básicos SST', type: 'mc', text: 'Un peligro se define como:', options: ['La probabilidad de un accidente', 'La fuente o situación con potencial de causar daño', 'Un accidente laboral', 'Una enfermedad profesional'], answer: 1 },
+      { id: 7, area: 'Conceptos básicos SST', type: 'mc', text: 'La herramienta utilizada para identificar peligros y valorar riesgos es:', options: ['Plan anual de trabajo', 'Matriz de peligros', 'Política SST', 'Reglamento interno'], answer: 1 },
+      { id: 8, area: 'Conceptos básicos SST', type: 'mc', text: 'Un incidente de trabajo es:', options: ['Un evento que causó lesión grave', 'Un evento que pudo haber causado lesión pero no la causó', 'Una enfermedad laboral', 'Un accidente doméstico'], answer: 1 },
+      { id: 9, area: 'Conceptos básicos SST', type: 'mc', text: 'La investigación de accidentes laborales debe realizarse máximo dentro de:', options: ['10 días', '15 días', '30 días', '45 días'], answer: 1 },
+      { id: 10, area: 'Conceptos básicos SST', type: 'mc', text: 'Las causas de un accidente laboral se clasifican en:', options: ['Técnicas y administrativas', 'Primarias y secundarias', 'Inmediatas y básicas', 'Internas y externas'], answer: 2 },
+
+      { id: 11, area: 'Gestión del SG-SST', type: 'mc', text: 'El SG-SST se basa en el ciclo:', options: ['ISO', 'PHVA', 'PDCA únicamente', 'OHSAS'], answer: 1 },
+      { id: 12, area: 'Gestión del SG-SST', type: 'mc', text: 'El Plan Anual de Trabajo del SG-SST debe elaborarse:', options: ['Cada año', 'Cada dos años', 'Cada cinco años', 'Solo cuando ocurra un accidente'], answer: 0 },
+      { id: 13, area: 'Gestión del SG-SST', type: 'mc', text: 'La política de Seguridad y Salud en el Trabajo debe ser:', options: ['Confidencial', 'Pública y comunicada a los trabajadores', 'Solo conocida por gerencia', 'Solo conocida por el área de SST'], answer: 1 },
+
+      { id: 14, area: 'Identificación de riesgos', type: 'mc', text: 'En una empresa de consultoría, el riesgo más frecuente es:', options: ['Químico', 'Biológico', 'Biomecánico', 'Radiológico'], answer: 2 },
+      { id: 15, area: 'Identificación de riesgos', type: 'mc', text: 'El riesgo psicosocial está relacionado con:', options: ['Sustancias químicas', 'Estrés laboral y carga mental', 'Radiaciones', 'Electricidad'], answer: 1 },
+      { id: 16, area: 'Identificación de riesgos', type: 'mc', text: 'El riesgo locativo está relacionado con:', options: ['Instalaciones físicas y condiciones del lugar de trabajo', 'Sustancias químicas', 'Virus y bacterias', 'Ruido ocupacional'], answer: 0 },
+
+      { id: 17, area: 'Seguridad vial y PESV', type: 'mc', text: 'El Plan Estratégico de Seguridad Vial (PESV) busca principalmente:', options: ['Reducir accidentes de tránsito laborales', 'Aumentar la velocidad de transporte', 'Mejorar la productividad', 'Controlar el transporte público'], answer: 0 },
+      { id: 18, area: 'Seguridad vial y PESV', type: 'mc', text: 'El PESV en Colombia está regulado por:', options: ['Resolución 0312 de 2019', 'Resolución 20223040040595 de 2022', 'Decreto 1295 de 1994', 'Ley 100 de 1993'], answer: 1 },
+      { id: 19, area: 'Seguridad vial y PESV', type: 'mc', text: 'Un accidente de tránsito ocurrido durante una visita laboral a un cliente se considera:', options: ['Accidente común', 'Accidente de trabajo', 'Accidente doméstico', 'Incidente administrativo'], answer: 1 },
+      { id: 20, area: 'Seguridad vial y PESV', type: 'mc', text: 'Una medida preventiva en seguridad vial laboral es:', options: ['Aumentar la velocidad en carretera', 'Verificar licencias de conducción', 'Ignorar el uso de cinturón', 'No capacitar conductores'], answer: 1 },
+
+      { id: 21, area: 'Verdadero/Falso', type: 'vf', text: 'El SG-SST aplica únicamente a empresas industriales.', options: ['Verdadero', 'Falso'], answer: 1 },
+      { id: 22, area: 'Verdadero/Falso', type: 'vf', text: 'El empleador es responsable de garantizar condiciones seguras de trabajo.', options: ['Verdadero', 'Falso'], answer: 0 },
+      { id: 23, area: 'Verdadero/Falso', type: 'vf', text: 'El COPASST participa en la investigación de accidentes laborales.', options: ['Verdadero', 'Falso'], answer: 0 },
+      { id: 24, area: 'Verdadero/Falso', type: 'vf', text: 'Los trabajadores no deben participar en actividades del SG-SST.', options: ['Verdadero', 'Falso'], answer: 1 },
+      { id: 25, area: 'Verdadero/Falso', type: 'vf', text: 'El riesgo vial puede existir incluso en empresas administrativas si hay desplazamientos laborales.', options: ['Verdadero', 'Falso'], answer: 0 }
+    ];
+
+    const examForm = document.getElementById('examForm');
+    const resultsDiv = document.getElementById('results');
+    let chartInstance = null;
+
+    function renderExam() {
+      examForm.innerHTML = '<h2>Preguntas</h2>';
+      questions.forEach((q) => {
+        const div = document.createElement('div');
+        div.className = 'question';
+        div.id = `question-${q.id}`;
+        div.innerHTML = `
+          <div class="question-title">${q.id}. ${q.text}</div>
+          <small>Área: ${q.area}</small>
+          <div class="options">
+            ${q.options.map((opt, idx) => `
+              <label>
+                <input type="radio" name="q${q.id}" value="${idx}"> ${String.fromCharCode(65 + idx)}. ${opt}
+              </label>
+            `).join('')}
+          </div>
+        `;
+        examForm.appendChild(div);
+      });
+    }
+
+    function obtenerNivel(score) {
+      if (score >= 23) return 'Excelente';
+      if (score >= 19) return 'Bueno';
+      if (score >= 15) return 'Aceptable';
+      return 'No aprobado';
+    }
+
+    function obtenerFeedback(score) {
+      if (score >= 23) return { text: 'Desempeño sobresaliente. El candidato evidencia dominio sólido del SG-SST y nociones claras de PESV.', className: 'good' };
+      if (score >= 19) return { text: 'Buen desempeño. El candidato muestra conocimiento adecuado para el cargo, con oportunidades menores de refuerzo.', className: 'good' };
+      if (score >= 15) return { text: 'Desempeño aceptable. Se recomienda validar experiencia práctica y reforzar conceptos específicos.', className: 'regular' };
+      return { text: 'Resultado insuficiente para el nivel esperado del cargo. Se recomienda no continuar sin plan de formación adicional.', className: 'bad' };
+    }
+
+    function calificarExamen() {
+      let score = 0;
+      const areaStats = {};
+
+      questions.forEach((q) => {
+        if (!areaStats[q.area]) areaStats[q.area] = { correct: 0, total: 0 };
+        areaStats[q.area].total += 1;
+
+        const selected = document.querySelector(`input[name="q${q.id}"]:checked`);
+        const questionEl = document.getElementById(`question-${q.id}`);
+        questionEl.classList.remove('correct', 'incorrect');
+
+        if (selected && Number(selected.value) === q.answer) {
+          score += 1;
+          areaStats[q.area].correct += 1;
+          questionEl.classList.add('correct');
+        } else {
+          questionEl.classList.add('incorrect');
+        }
+      });
+
+      const percent = Math.round((score / questions.length) * 100);
+      document.getElementById('scoreText').textContent = `${score}/${questions.length}`;
+      document.getElementById('percentText').textContent = `${percent}%`;
+      document.getElementById('levelText').textContent = obtenerNivel(score);
+
+      const feedback = obtenerFeedback(score);
+      const feedbackEl = document.getElementById('feedbackText');
+      feedbackEl.textContent = feedback.text;
+      feedbackEl.className = `feedback ${feedback.className}`;
+
+      const labels = Object.keys(areaStats);
+      const data = labels.map((label) => Math.round((areaStats[label].correct / areaStats[label].total) * 100));
+
+      const tbody = document.querySelector('#areaTable tbody');
+      tbody.innerHTML = '';
+      labels.forEach((label) => {
+        const row = document.createElement('tr');
+        const pct = Math.round((areaStats[label].correct / areaStats[label].total) * 100);
+        row.innerHTML = `
+          <td>${label}</td>
+          <td>${areaStats[label].correct}</td>
+          <td>${areaStats[label].total}</td>
+          <td>${pct}%</td>
+        `;
+        tbody.appendChild(row);
+      });
+
+      const ctx = document.getElementById('resultsChart').getContext('2d');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Porcentaje de aciertos por área',
+            data
+          }]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            legend: { display: true }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: {
+                callback: function(value) { return value + '%'; }
+              }
+            }
+          }
+        }
+      });
+
+      resultsDiv.style.display = 'block';
+      resultsDiv.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function reiniciarExamen() {
+      document.getElementById('examForm').reset();
+      document.querySelectorAll('.question').forEach((el) => el.classList.remove('correct', 'incorrect'));
+      resultsDiv.style.display = 'none';
+      if (chartInstance) {
+        chartInstance.destroy();
+        chartInstance = null;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    renderExam();
+  </script>
+</body>
+</html>
